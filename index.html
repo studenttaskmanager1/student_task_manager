@@ -6,128 +6,131 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Task Manager</title>
 <style>
-* { box-sizing: border-box; }
 body {
   font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  margin: 0;
-  padding: 25px 15px;
-  color: #1e293b;
+  background: #f3f4f6;
+  padding: 20px;
 }
 .container {
   max-width: 550px;
   margin: auto;
   background: white;
   padding: 22px;
-  border-radius: 15px;
-  box-shadow: 0 4px 15px #0001;
+  border-radius: 12px;
 }
-h1 { color: #2563eb; margin-bottom: 5px; }
-.subtitle { color: #64748b; }
-form { display: flex; gap: 8px; margin: 22px 0; }
-input {
-  flex: 1;
-  min-width: 0;
-  padding: 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
+h1 { text-align: center; }
+input, select, button {
+  padding: 11px;
+  margin: 5px 0;
+  box-sizing: border-box;
 }
+input, select { width: 100%; }
 button {
-  border: 0;
-  border-radius: 8px;
-  padding: 11px 14px;
-  background: #2563eb;
-  color: white;
+  border: none;
+  border-radius: 6px;
   cursor: pointer;
 }
-ul { list-style: none; padding: 0; }
+.add { background: #16a34a; color: white; width: 100%; }
+.delete { background: #dc2626; color: white; }
 li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 13px 0;
-  border-bottom: 1px solid #e2e8f0;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ddd;
 }
-li span { flex: 1; overflow-wrap: anywhere; }
-.done { text-decoration: line-through; color: #94a3b8; }
-.delete { background: #dc2626; }
-#count { color: #64748b; font-size: 14px; }
+li span { flex: 1; }
+.done { text-decoration: line-through; color: gray; }
+small { color: #666; }
 </style>
 </head>
 <body>
 <div class="container">
-  <h1>Student Task Manager</h1>
-  <p class="subtitle">Kelola tugas kuliah dengan mudah.</p>
+<h1>Student Task Manager</h1>
+<p>Kelola tugas kuliah dengan mudah.</p>
 
-  <form id="taskForm">
-    <input id="taskInput" placeholder="Masukkan tugas kuliah..." required>
-    <button type="submit">Tambah</button>
-  </form>
+<input id="taskInput" placeholder="Masukkan nama tugas">
 
-  <p id="count">0 tugas</p>
-  <ul id="taskList"></ul>
+<select id="categoryInput">
+<option value="Kuliah">Kuliah</option>
+<option value="UTS">UTS</option>
+<option value="UAS">UAS</option>
+<option value="Lainnya">Lainnya</option>
+</select>
+
+<button class="add" onclick="addTask()">Tambah Tugas</button>
+
+<p id="summary">0 tugas</p>
+<ul id="taskList"></ul>
 </div>
 
 <script>
-let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 
-function save() {
+function saveTasks() {
   localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
-function render() {
+function renderTasks() {
   const list = document.getElementById("taskList");
   list.innerHTML = "";
 
   tasks.forEach((task, index) => {
-    const item = document.createElement("li");
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.checked = task.done;
+    const li = document.createElement("li");
 
-    const label = document.createElement("span");
-    label.textContent = task.name;
-    if (task.done) label.className = "done";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = task.done;
+    checkbox.style.width = "auto";
+    checkbox.onchange = () => {
+      task.done = checkbox.checked;
+      saveTasks();
+      renderTasks();
+    };
 
-    check.addEventListener("change", () => {
-      tasks[index].done = check.checked;
-      save();
-      render();
-    });
+    const span = document.createElement("span");
+    span.textContent = task.name + " (" + task.category + ")";
+    if (task.done) span.className = "done";
 
-    const remove = document.createElement("button");
-    remove.textContent = "Hapus";
-    remove.className = "delete";
-    remove.addEventListener("click", () => {
+    const del = document.createElement("button");
+    del.textContent = "Hapus";
+    del.className = "delete";
+    del.onclick = () => {
       tasks.splice(index, 1);
-      save();
-      render();
-    });
+      saveTasks();
+      renderTasks();
+    };
 
-    item.append(check, label, remove);
-    list.appendChild(item);
+    li.append(checkbox, span, del);
+    list.appendChild(li);
   });
 
-  document.getElementById("count").textContent =
-    tasks.length + " tugas | " +
-    tasks.filter(task => task.done).length + " selesai";
+  const completed = tasks.filter(t => t.done).length;
+  document.getElementById("summary").textContent =
+    tasks.length + " tugas | " + completed + " selesai";
 }
 
-document.getElementById("taskForm").addEventListener("submit", event => {
-  event.preventDefault();
+function addTask() {
   const input = document.getElementById("taskInput");
-  const name = input.value.trim();
+  const category = document.getElementById("categoryInput").value;
 
-  if (!name) return;
+  if (!input.value.trim()) {
+    alert("Masukkan nama tugas terlebih dahulu.");
+    return;
+  }
 
-  tasks.push({ name, done: false });
-  save();
-  render();
+  tasks.push({
+    name: input.value.trim(),
+    category: category,
+    done: false
+  });
+
   input.value = "";
-});
+  saveTasks();
+  renderTasks();
+}
 
-render();
+renderTasks();
 </script>
 </body>
-  </html>
-  
+</html>
