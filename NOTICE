@@ -1,0 +1,18 @@
+
+NOTICE
+
+Project: Student Task Manager
+
+Student Task Manager merupakan aplikasi web sederhana untuk membantu mahasiswa mengelola daftar tugas perkuliahan.
+
+Proyek ini menggunakan MIT License.
+
+Copyright (c) 2026 Moh. Ifaturahman
+
+Teknologi yang digunakan:
+- HTML5
+- CSS3
+- JavaScript
+- LocalStorage
+
+Tidak ada pustaka pihak ketiga yang dicantumkan dalam inventaris awal proyek. Jika komponen pihak ketiga ditambahkan, informasi lisensi dan pemberitahuannya perlu diperbarui.
