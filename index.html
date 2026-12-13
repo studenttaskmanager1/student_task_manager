@@ -6,21 +6,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Task Manager</title>
 <style>
-* { box-sizing: border-box; }
 body {
   font-family: Arial, sans-serif;
-  background: #f1f5f9;
-  margin: 0;
-  padding: 25px 15px;
-  color: #1e293b;
+  background: #f3f4f6;
+  padding: 20px;
 }
 .container {
   max-width: 550px;
   margin: auto;
   background: white;
   padding: 22px;
-  border-radius: 15px;
-  box-shadow: 0 4px 15px #0001;
+  border-radius: 12px;
 }
 h1 { color: #2563eb; margin-bottom: 5px; }
 .subtitle { color: #64748b; }
@@ -31,22 +27,6 @@ input, select {
   border-radius: 8px;
 }
 #taskInput { flex: 1; min-width: 150px; }
-button {
-  border: 0;
-  border-radius: 8px;
-  padding: 11px 14px;
-  background: #2563eb;
-  color: white;
-  cursor: pointer;
-}
-ul { list-style: none; padding: 0; }
-li {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px 0;
-  border-bottom: 1px solid #e2e8f0;
-}
 li span { flex: 1; overflow-wrap: anywhere; }
 .done { text-decoration: line-through; color: #94a3b8; }
 .category {
@@ -62,36 +42,48 @@ li span { flex: 1; overflow-wrap: anywhere; }
 </head>
 <body>
 <div class="container">
-  <h1>Student Task Manager</h1>
-  <p class="subtitle">Kelola tugas kuliah dengan mudah.</p>
+<h1>Student Task Manager</h1>
+<p>Kelola tugas kuliah dengan mudah.</p>
 
-  <form id="taskForm">
-    <input id="taskInput" placeholder="Masukkan tugas..." required>
-    <select id="categoryInput">
-      <option value="Kuliah">Kuliah</option>
-      <option value="UTS">UTS</option>
-      <option value="UAS">UAS</option>
-      <option value="Lainnya">Lainnya</option>
-    </select>
-    <button type="submit">Tambah</button>
-  </form>
+li span { flex: 1; overflow-wrap: anywhere; }
+.done { text-decoration: line-through; color: #94a3b8; }
+.category {
+  font-size: 12px;
+  color: #2563eb;
+  background: #dbeafe;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+.delete { background: #dc2626; }
+#count { color: #64748b; font-size: 14px; }
 
-  <p id="count">0 tugas</p>
-  <ul id="taskList"></ul>
+
+<select id="categoryInput">
+<option value="Kuliah">Kuliah</option>
+<option value="UTS">UTS</option>
+<option value="UAS">UAS</option>
+<option value="Lainnya">Lainnya</option>
+</select>
+
+<button class="add" onclick="addTask()">Tambah Tugas</button>
+
+<p id="summary">0 tugas</p>
+<ul id="taskList"></ul>
 </div>
 
 <script>
-let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
 
-function save() {
+function saveTasks() {
   localStorage.setItem("tasks", JSON.stringify(tasks));
 }
 
-function render() {
+function renderTasks() {
   const list = document.getElementById("taskList");
   list.innerHTML = "";
 
   tasks.forEach((task, index) => {
+
     const item = document.createElement("li");
 
     const check = document.createElement("input");
@@ -125,19 +117,35 @@ function render() {
     list.appendChild(item);
   });
 
-  document.getElementById("count").textContent =
-    tasks.length + " tugas | " +
-    tasks.filter(task => task.done).length + " selesai";
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    };
+
+
+    item.append(check, label, category, remove);
+    list.appendChild(item);
+
+  });
+
+  const completed = tasks.filter(t => t.done).length;
+  document.getElementById("summary").textContent =
+    tasks.length + " tugas | " + completed + " selesai";
 }
 
-document.getElementById("taskForm").addEventListener("submit", event => {
-  event.preventDefault();
 
-  const input = document.getElementById("taskInput");
-  const category = document.getElementById("categoryInput");
-  const name = input.value.trim();
+  if (!input.value.trim()) {
+    alert("Masukkan nama tugas terlebih dahulu.");
+    return;
+  }
 
-  if (!name) return;
+  tasks.p
+ ush({
+    name: input.value.trim(),
+    category: category,
+    done: false
+  });
+
 
   tasks.push({
     name: name,
@@ -147,11 +155,13 @@ document.getElementById("taskForm").addEventListener("submit", event => {
 
   save();
   render();
-  input.value = "";
-});
 
-render();
+  input.value = "";
+  saveTasks();
+  renderTasks();
+}
+
+renderTasks();
 </script>
 </body>
-  </html>
-  
+</html>
