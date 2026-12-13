@@ -24,14 +24,13 @@ body {
 }
 h1 { color: #2563eb; margin-bottom: 5px; }
 .subtitle { color: #64748b; }
-form { display: flex; gap: 8px; margin: 22px 0; }
-input {
-  flex: 1;
-  min-width: 0;
+form { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
+input, select {
   padding: 12px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
 }
+#taskInput { flex: 1; min-width: 150px; }
 button {
   border: 0;
   border-radius: 8px;
@@ -50,6 +49,13 @@ li {
 }
 li span { flex: 1; overflow-wrap: anywhere; }
 .done { text-decoration: line-through; color: #94a3b8; }
+.category {
+  font-size: 12px;
+  color: #2563eb;
+  background: #dbeafe;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
 .delete { background: #dc2626; }
 #count { color: #64748b; font-size: 14px; }
 </style>
@@ -60,7 +66,13 @@ li span { flex: 1; overflow-wrap: anywhere; }
   <p class="subtitle">Kelola tugas kuliah dengan mudah.</p>
 
   <form id="taskForm">
-    <input id="taskInput" placeholder="Masukkan tugas kuliah..." required>
+    <input id="taskInput" placeholder="Masukkan tugas..." required>
+    <select id="categoryInput">
+      <option value="Kuliah">Kuliah</option>
+      <option value="UTS">UTS</option>
+      <option value="UAS">UAS</option>
+      <option value="Lainnya">Lainnya</option>
+    </select>
     <button type="submit">Tambah</button>
   </form>
 
@@ -81,6 +93,7 @@ function render() {
 
   tasks.forEach((task, index) => {
     const item = document.createElement("li");
+
     const check = document.createElement("input");
     check.type = "checkbox";
     check.checked = task.done;
@@ -88,6 +101,10 @@ function render() {
     const label = document.createElement("span");
     label.textContent = task.name;
     if (task.done) label.className = "done";
+
+    const category = document.createElement("small");
+    category.className = "category";
+    category.textContent = task.category || "Kuliah";
 
     check.addEventListener("change", () => {
       tasks[index].done = check.checked;
@@ -104,7 +121,7 @@ function render() {
       render();
     });
 
-    item.append(check, label, remove);
+    item.append(check, label, category, remove);
     list.appendChild(item);
   });
 
@@ -115,12 +132,19 @@ function render() {
 
 document.getElementById("taskForm").addEventListener("submit", event => {
   event.preventDefault();
+
   const input = document.getElementById("taskInput");
+  const category = document.getElementById("categoryInput");
   const name = input.value.trim();
 
   if (!name) return;
 
-  tasks.push({ name, done: false });
+  tasks.push({
+    name: name,
+    category: category.value,
+    done: false
+  });
+
   save();
   render();
   input.value = "";
