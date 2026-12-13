@@ -54,3 +54,4 @@ Perbedaan utama terdapat pada keterbukaan kode sumber, kebebasan modifikasi, ket
 8. Pengembangan Selanjutnya
 
 Pengembangan selanjutnya mencakup pemeriksaan lisensi komponen, penyusunan dokumentasi Open Source, pengelolaan kontribusi, serta penerbitan versi aplikasi melalui GitHub.
+.
