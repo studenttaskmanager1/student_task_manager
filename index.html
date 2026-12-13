@@ -18,30 +18,26 @@ body {
   padding: 22px;
   border-radius: 12px;
 }
-h1 { text-align: center; }
-input, select, button {
-  padding: 11px;
-  margin: 5px 0;
-  box-sizing: border-box;
+h1 { color: #2563eb; margin-bottom: 5px; }
+.subtitle { color: #64748b; }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
+input, select {
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
 }
-input, select { width: 100%; }
-button {
-  border: none;
+#taskInput { flex: 1; min-width: 150px; }
+li span { flex: 1; overflow-wrap: anywhere; }
+.done { text-decoration: line-through; color: #94a3b8; }
+.category {
+  font-size: 12px;
+  color: #2563eb;
+  background: #dbeafe;
+  padding: 5px 8px;
   border-radius: 6px;
-  cursor: pointer;
 }
-.add { background: #16a34a; color: white; width: 100%; }
-.delete { background: #dc2626; color: white; }
-li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 0;
-  border-bottom: 1px solid #ddd;
-}
-li span { flex: 1; }
-.done { text-decoration: line-through; color: gray; }
-small { color: #666; }
+.delete { background: #dc2626; }
+#count { color: #64748b; font-size: 14px; }
 </style>
 </head>
 <body>
@@ -49,7 +45,18 @@ small { color: #666; }
 <h1>Student Task Manager</h1>
 <p>Kelola tugas kuliah dengan mudah.</p>
 
-<input id="taskInput" placeholder="Masukkan nama tugas">
+li span { flex: 1; overflow-wrap: anywhere; }
+.done { text-decoration: line-through; color: #94a3b8; }
+.category {
+  font-size: 12px;
+  color: #2563eb;
+  background: #dbeafe;
+  padding: 5px 8px;
+  border-radius: 6px;
+}
+.delete { background: #dc2626; }
+#count { color: #64748b; font-size: 14px; }
+
 
 <select id="categoryInput">
 <option value="Kuliah">Kuliah</option>
@@ -76,33 +83,49 @@ function renderTasks() {
   list.innerHTML = "";
 
   tasks.forEach((task, index) => {
-    const li = document.createElement("li");
 
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = task.done;
-    checkbox.style.width = "auto";
-    checkbox.onchange = () => {
-      task.done = checkbox.checked;
-      saveTasks();
-      renderTasks();
-    };
+    const item = document.createElement("li");
 
-    const span = document.createElement("span");
-    span.textContent = task.name + " (" + task.category + ")";
-    if (task.done) span.className = "done";
+    const check = document.createElement("input");
+    check.type = "checkbox";
+    check.checked = task.done;
 
-    const del = document.createElement("button");
-    del.textContent = "Hapus";
-    del.className = "delete";
-    del.onclick = () => {
+    const label = document.createElement("span");
+    label.textContent = task.name;
+    if (task.done) label.className = "done";
+
+    const category = document.createElement("small");
+    category.className = "category";
+    category.textContent = task.category || "Kuliah";
+
+    check.addEventListener("change", () => {
+      tasks[index].done = check.checked;
+      save();
+      render();
+    });
+
+    const remove = document.createElement("button");
+    remove.textContent = "Hapus";
+    remove.className = "delete";
+    remove.addEventListener("click", () => {
+      tasks.splice(index, 1);
+      save();
+      render();
+    });
+
+    item.append(check, label, category, remove);
+    list.appendChild(item);
+  });
+
       tasks.splice(index, 1);
       saveTasks();
       renderTasks();
     };
 
-    li.append(checkbox, span, del);
-    list.appendChild(li);
+
+    item.append(check, label, category, remove);
+    list.appendChild(item);
+
   });
 
   const completed = tasks.filter(t => t.done).length;
@@ -110,20 +133,28 @@ function renderTasks() {
     tasks.length + " tugas | " + completed + " selesai";
 }
 
-function addTask() {
-  const input = document.getElementById("taskInput");
-  const category = document.getElementById("categoryInput").value;
 
   if (!input.value.trim()) {
     alert("Masukkan nama tugas terlebih dahulu.");
     return;
   }
 
-  tasks.push({
+  tasks.p
+ ush({
     name: input.value.trim(),
     category: category,
     done: false
   });
+
+
+  tasks.push({
+    name: name,
+    category: category.value,
+    done: false
+  });
+
+  save();
+  render();
 
   input.value = "";
   saveTasks();
